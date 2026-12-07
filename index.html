@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meridian VAERS Project</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1720);--ink:light-dark(#1d2630,#e6ecf2);--mut:light-dark(#5b6670,#9fb0bf);--navy:light-dark(#1F3A5F,#9cc0ea);--line:light-dark(#e2e7ec,#2a3642);--card:light-dark(#f4f6f8,#17222d)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:clamp(28px,5vw,64px) 18px}
+h1{font-size:clamp(30px,4.5vw,44px);line-height:1.1;margin:0 0 10px;color:var(--navy);text-wrap:balance}
+.sub{color:var(--mut);margin:0 0 30px;max-width:720px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+a.card{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+a.card:hover,a.card:focus-visible{border-color:var(--navy);outline:none}
+.tag{font-size:14px;font-weight:700;color:var(--navy)}
+a.card h2{font-size:22px;margin:6px 0 8px;color:var(--ink)}
+a.card p{margin:0;color:var(--mut);font-size:16px}
+.go{display:inline-block;margin-top:14px;font-weight:700;color:var(--navy)}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;font-size:14px;color:var(--mut)}
+</style></head><body><main>
+<h1>Vaccination Policy Analysis Using CDC VAERS Data</h1>
+<p class="sub">Interactive pages for Meridian Regional Medical Center's audiences, built from the CDC WONDER VAERS export (1,940,254 reports, data processed October 30, 2026). Each page includes a feedback form.</p>
+<div class="grid">
+<a class="card" href="staff.html"><span class="tag">Healthcare workers</span><h2>VAERS Quick Lookup</h2><p>Pick the vaccine a patient received and see which age groups report most, with the caveat and a family script in English and Spanish.</p><span class="go">Open the lookup &rarr;</span></a>
+<a class="card" href="public.html"><span class="tag">Patients and families</span><h2>Vaccine Safety Reports</h2><p>A plain-language page in English and Spanish: what a report is, one simple picture, what to do after a vaccine, and whom to call.</p><span class="go">Open the page &rarr;</span></a>
+<a class="card" href="analyst.html"><span class="tag">Analysts at other hospitals</span><h2>VAERS Analyst Workbook</h2><p>Heat map by vaccine, age and sex; linked charts; count/percent switch; CSV download; data dictionary and usability survey.</p><span class="go">Open the workbook &rarr;</span></a>
+</div>
+<footer>Course project by Manohar Nachu. Meridian Regional Medical Center is a fictional hospital. Data: Centers for Disease Control and Prevention, CDC WONDER VAERS (public data). A VAERS report shows that something happened after vaccination, not that the vaccine caused it.</footer>
+</main></body></html>

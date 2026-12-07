@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vaccine Safety Reports</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, kind, plain words for patients and families (8th-grade level)
+   IDEA: a printed patient-education leaflet: one idea per fold, caveat before the picture
+   PICTURE: 100 person icons, 54 in teal, with the caveat card beside it
+   COLOUR and TYPE: white with warm sand cards, teal #2A9D8F, gray-blue #C9D6DF, charcoal #333; Atkinson Hyperlegible (built for low vision)
+   LAYOUT: single readable column, large type, language switch and A+ at top, ends on the nurse line */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12191c);--ink:light-dark(#333333,#eef2f2);--mut:light-dark(#5a6266,#aab5b8);--teal:light-dark(#21867a,#4cc3b3);--soft:light-dark(#C9D6DF,#3c4a52);--sand:light-dark(#F4E9D8,#2a2620);--line:light-dark(#e2e6e8,#2c3639)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{font-size:18px}html.big{font-size:21px}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--line)}
+.brand{font-weight:700;color:var(--teal)}
+.ctrl{display:flex;gap:8px}
+.ctrl button{font:inherit;font-size:.85rem;border:2px solid var(--teal);background:var(--bg);color:var(--teal);border-radius:999px;padding:6px 14px;min-height:44px;cursor:pointer}
+.ctrl button[aria-pressed=true]{background:var(--teal);color:var(--bg)}
+button:focus-visible,textarea:focus-visible{outline:3px solid #e0a43a;outline-offset:2px}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.15;margin:28px 0 8px;text-wrap:balance}
+h2{font-size:1.35rem;line-height:1.25;margin:34px 0 8px}
+p{margin:0 0 12px}
+.card{background:var(--sand);border-radius:16px;padding:18px 20px}
+.pic{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:center;margin-top:10px}
+@media(max-width:600px){.pic{grid-template-columns:minmax(0,1fr)}}
+.fig svg{width:100%;height:auto;display:block}
+.big{font-size:1.25rem;font-weight:700;line-height:1.35}
+.key{font-size:.9rem;color:var(--mut)}
+.key i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px}
+ol.steps{padding-left:1.3em}ol.steps li{margin:8px 0}
+.call{border:2px solid var(--teal);border-radius:16px;padding:18px 20px;margin-top:10px}
+.call .num{font-size:1.5rem;font-weight:700;color:var(--teal);white-space:nowrap}
+.yn{display:flex;gap:12px;margin:12px 0}
+.yn button{flex:1;font:inherit;font-weight:700;font-size:1.1rem;padding:12px;border-radius:12px;border:2px solid var(--teal);background:var(--bg);color:var(--teal);cursor:pointer;min-height:54px}
+.yn button[aria-pressed=true]{background:var(--teal);color:var(--bg)}
+textarea{width:100%;font:inherit;font-size:1rem;padding:10px;border:2px solid var(--soft);border-radius:10px;background:var(--bg);color:var(--ink)}
+.send{display:inline-block;text-decoration:none;font:inherit;font-weight:700;background:var(--teal);color:var(--bg);border:0;border-radius:12px;padding:12px 26px;margin-top:10px;min-height:48px;cursor:pointer}
+.send.off{opacity:.45;cursor:not-allowed}
+footer{font-size:.8rem;color:var(--mut);border-top:1px solid var(--line);margin:40px 0 0;padding:14px 0 30px}
+</style></head><body>
+<div class="wrap">
+<div class="top"><span class="brand">Meridian Regional Medical Center</span>
+<div class="ctrl"><button id="en" aria-pressed="true">English</button><button id="es" aria-pressed="false">Español</button><button id="size" aria-pressed="false" aria-label="Larger text">A+</button></div></div>
+
+<h1 data-k="h1"></h1>
+<p data-k="intro"></p>
+
+<h2 data-k="h2a"></h2>
+<div class="card"><p class="big" data-k="cav1"></p><p data-k="cav2" style="margin:0"></p></div>
+
+<h2 data-k="h2b"></h2>
+<div class="pic">
+<div class="fig" id="fig"></div>
+<div><p class="big" data-k="fig1"></p><p data-k="fig2"></p>
+<p class="key"><i style="background:var(--teal)"></i><span data-k="k1"></span><br><i style="background:var(--soft)"></i><span data-k="k2"></span></p></div>
+</div>
+
+<h2 data-k="h2c"></h2>
+<ol class="steps"><li data-k="s1"></li><li data-k="s2"></li><li data-k="s3"></li><li data-k="s4"></li><li data-k="s5"></li></ol>
+
+<h2 data-k="h2d"></h2>
+<div class="call"><p data-k="q1"></p><p class="num">1-800-555-0100</p><p data-k="q2" style="margin:0"></p></div>
+
+<h2 data-k="h2e"></h2>
+<p data-k="fbq"></p>
+<a class="send" id="fbl" target="_blank" rel="noopener" data-k="send"></a>
+<p class="key" id="fbnote" hidden>Feedback form link not set yet (config.js).</p>
+
+<footer><span data-k="src"></span><br><span data-k="demo"></span></footer>
+</div>
+<script src="config.js"></script>
+<script>
+{
+const T={en:{h1:"How Meridian watches vaccine safety",intro:"Meridian Regional Medical Center reviews national vaccine safety reports to decide how we care for you and how we train our staff. This page explains what those reports mean.",
+h2a:"What is a vaccine safety report?",cav1:"A report means something happened after a vaccine. It does not mean the vaccine caused it.",cav2:"Anyone can send a report to VAERS, the national Vaccine Adverse Event Reporting System. Reports are not checked before they are counted.",
+h2b:"Which vaccines are reports about?",fig1:"About 54 out of every 100 reports sent to VAERS were about COVID-19 vaccines.",fig2:"COVID-19 vaccines were given to many millions of people in a short time, so a large number of reports is expected. More reports do not mean a vaccine is less safe.",k1:"Reports about COVID-19 vaccines",k2:"Reports about all other vaccines",
+h2c:"After your vaccine",s1:"Stay for 15 minutes if your nurse asks you to.",s2:"A sore arm, feeling tired, or a mild fever for a day or two is common.",s3:"Call your doctor or our nurse line if something worries you.",s4:"Call 911 if you have trouble breathing, swelling of the face or throat, or another emergency.",s5:"You or your doctor can send a report to VAERS at vaers.hhs.gov.",
+h2d:"Have questions?",q1:"Call the Meridian nurse line. We answer in English and Spanish.",q2:"You can also ask at the front desk at your next visit.",
+h2e:"Was this page helpful?",fbq:"Two quick questions: was it easy to understand, and what was confusing? Please do not include personal health information. We read every answer and use it to make this page clearer.",send:"Answer 2 quick questions",
+src:"Source: CDC WONDER, Vaccine Adverse Event Reporting System (VAERS), 1,940,254 reports, data as of October 30, 2026.",demo:"Course project. Meridian Regional Medical Center is a fictional hospital and 1-800-555-0100 is a sample number.",alt:"100 person icons. 54 are teal for reports about COVID-19 vaccines and 46 are gray-blue for reports about all other vaccines."},
+es:{h1:"Cómo Meridian vigila la seguridad de las vacunas",intro:"Meridian Regional Medical Center revisa los reportes nacionales de seguridad de vacunas para decidir cómo lo cuidamos y cómo capacitamos a nuestro personal. Esta página explica qué significan esos reportes.",
+h2a:"¿Qué es un reporte de seguridad de vacunas?",cav1:"Un reporte significa que algo pasó después de una vacuna. No significa que la vacuna lo causó.",cav2:"Cualquier persona puede enviar un reporte a VAERS, el Sistema Nacional de Reporte de Eventos Adversos de Vacunas. Los reportes no se revisan antes de contarse.",
+h2b:"¿Sobre qué vacunas son los reportes?",fig1:"Aproximadamente 54 de cada 100 reportes enviados a VAERS fueron sobre vacunas contra el COVID-19.",fig2:"Las vacunas contra el COVID-19 se pusieron a muchos millones de personas en poco tiempo, por eso se esperan muchos reportes. Más reportes no significan que una vacuna sea menos segura.",k1:"Reportes sobre vacunas contra el COVID-19",k2:"Reportes sobre todas las otras vacunas",
+h2c:"Después de su vacuna",s1:"Quédese 15 minutos si su enfermera se lo pide.",s2:"Es común tener el brazo adolorido, sentirse cansado o tener un poco de fiebre por uno o dos días.",s3:"Llame a su médico o a nuestra línea de enfermería si algo le preocupa.",s4:"Llame al 911 si tiene dificultad para respirar, hinchazón de la cara o la garganta, u otra emergencia.",s5:"Usted o su médico pueden enviar un reporte a VAERS en vaers.hhs.gov.",
+h2d:"¿Tiene preguntas?",q1:"Llame a la línea de enfermería de Meridian. Respondemos en inglés y en español.",q2:"También puede preguntar en la recepción en su próxima visita.",
+h2e:"¿Fue útil esta página?",fbq:"Dos preguntas rápidas: ¿fue fácil de entender y qué fue confuso? Por favor no incluya información personal de salud. Leemos todas las respuestas y las usamos para que esta página sea más clara.",send:"Responder 2 preguntas rápidas",
+src:"Fuente: CDC WONDER, Sistema de Reporte de Eventos Adversos de Vacunas (VAERS), 1,940,254 reportes, datos al 30 de octubre de 2026.",demo:"Proyecto de curso. Meridian Regional Medical Center es un hospital ficticio y 1-800-555-0100 es un número de ejemplo.",alt:"100 figuras de personas. 54 son verde azulado para reportes sobre vacunas contra el COVID-19 y 46 son gris azulado para reportes sobre todas las otras vacunas."}};
+let lang="en";
+function icons(){let s="<svg viewBox='0 0 500 500' role='img' aria-label='"+T[lang].alt+"'>";for(let i=0;i<100;i++){const r=Math.floor(i/10),c=i%10,x=25+c*50,y=22+r*48,col=i<54?"var(--teal)":"var(--soft)";s+="<circle cx='"+x+"' cy='"+(y+8)+"' r='8' fill='"+col+"'/><rect x='"+(x-11)+"' y='"+(y+19)+"' width='22' height='20' rx='9' fill='"+col+"'/>"}return s+"</svg>"}
+function apply(){document.documentElement.lang=lang;document.querySelectorAll("[data-k]").forEach(e=>e.textContent=T[lang][e.dataset.k]);document.getElementById("fig").innerHTML=icons();document.getElementById("en").setAttribute("aria-pressed",lang==="en");document.getElementById("es").setAttribute("aria-pressed",lang==="es");if(location.hash!=="#"+lang&&(lang==="es"||location.hash))history.replaceState(null,"","#"+lang)}
+document.getElementById("en").onclick=()=>{lang="en";apply()};
+document.getElementById("es").onclick=()=>{lang="es";apply()};
+document.getElementById("size").onclick=e=>{const on=document.documentElement.classList.toggle("big");e.currentTarget.setAttribute("aria-pressed",on)};
+const FORM=((window.FEEDBACK_FORMS||{})["public"]||"").trim();
+ const fl=document.getElementById("fbl");
+ if(/^https:\/\//.test(FORM)){fl.href=FORM}else{fl.removeAttribute("href");fl.setAttribute("aria-disabled","true");fl.classList.add("off");document.getElementById("fbnote").hidden=false}
+if(location.hash==="#es")lang="es";
+apply();
+}
+</script></body></html>

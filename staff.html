@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VAERS Quick Lookup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical, quick, trustworthy; a 30-second lookup between patients
+   IDEA: the laminated quick-reference card, made filterable at a clinic workstation
+   PICTURE: one bar chart by age group for the chosen vaccine, selected age in dark blue
+   COLOUR and TYPE: white, navy #1F3A5F headings, blues #DEEBF7 / #6BAED6 / #08519C, gray for Unknown; Source Sans 3
+   LAYOUT: two filters on top, chart left, caveat + family script right, feedback at the bottom */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1720);--ink:light-dark(#1d2630,#e6ecf2);--mut:light-dark(#5b6670,#9fb0bf);--navy:light-dark(#1F3A5F,#9cc0ea);--b1:light-dark(#DEEBF7,#1d3550);--b2:#6BAED6;--b3:light-dark(#08519C,#4a9ae0);--line:light-dark(#e2e7ec,#2a3642);--unk:light-dark(#c9ced3,#4b5560)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.band{padding:22px max(4vw,16px)}
+h1{font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0;color:var(--navy);text-wrap:balance}
+.sub{color:var(--mut);margin:6px 0 0}
+.filters{display:flex;flex-wrap:wrap;gap:16px;align-items:end;margin:18px 0 6px}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+select{font:inherit;font-size:17px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-width:260px;min-height:44px}
+select:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid #f0a030;outline-offset:2px}
+.n{color:var(--mut);font-size:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:26px;margin-top:10px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.chart .r{display:grid;grid-template-columns:96px minmax(0,1fr) 120px;gap:10px;align-items:center;margin:5px 0;font-size:15px}
+.chart .t{background:var(--b1);border-radius:4px;height:24px}
+.chart .f{height:24px;border-radius:4px;background:var(--b2)}
+.chart .r.on .f{background:var(--b3)}.chart .r.on{font-weight:700;color:var(--navy)}
+.chart .r.unk .f{background:var(--unk)}
+.chart .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{font-size:14px;color:var(--mut)}
+.cav{background:var(--b1);border-radius:12px;padding:16px 18px}
+.cav h2,.box h2{font-size:18px;margin:0 0 6px;color:var(--navy)}
+.box{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:14px}
+.lang{display:flex;gap:6px;margin-bottom:8px}
+.lang button,.yn button{font:inherit;font-size:15px;border:1px solid var(--navy);background:var(--bg);color:var(--navy);border-radius:999px;padding:6px 14px;min-height:40px;cursor:pointer}
+.lang button[aria-pressed=true],.yn button[aria-pressed=true]{background:var(--navy);color:var(--bg)}
+.fb{border-top:1px solid var(--line);margin-top:26px;padding-top:16px;max-width:760px}
+.yn{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+textarea{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.send{display:inline-block;text-decoration:none;font:inherit;font-weight:700;background:var(--navy);color:var(--bg);border:0;border-radius:8px;padding:10px 22px;margin-top:10px;min-height:44px;cursor:pointer}
+.send.off{opacity:.45;cursor:not-allowed}
+.foot{font-size:13px;color:var(--mut);margin-top:24px}
+</style></head><body><div class="band">
+<h1>VAERS Quick Lookup for Clinical Staff</h1>
+<p class="sub">Share of all VAERS reports by age group, one vaccine at a time. Data: CDC WONDER VAERS, updated 10/30/2026 (1,940,254 reports).</p>
+<div class="filters">
+<div><label for="v">Vaccine the patient received</label><select id="v"></select></div>
+<div><label for="a">Age group to highlight</label><select id="a"></select></div>
+<div class="n" id="n" aria-live="polite"></div></div>
+<div class="grid">
+<div><div class="chart" id="chart" role="img"></div><p class="note">Bar length = share of this vaccine's reports in each age group. The right column shows the share of <b>all</b> VAERS reports, and this vaccine's share in brackets. Gray = age not recorded.</p></div>
+<div><div class="cav"><h2>What a VAERS report is and isn't</h2><p style="margin:0">A report means something happened <b>after</b> vaccination, <b>not</b> that the vaccine caused it. Anyone can submit a report, and reports are not verified.</p></div>
+<div class="box"><h2>Say it to a family</h2><div class="lang"><button id="len" aria-pressed="true">English</button><button id="les" aria-pressed="false">Español</button></div><p id="script" style="margin:0"></p></div></div>
+</div>
+<section class="fb" aria-labelledby="fbh"><h2 id="fbh" style="font-size:20px;color:var(--navy);margin:0 0 6px">Did this page answer the family's question?</h2>
+<p style="margin:0 0 10px">Two quick questions, under 30 seconds: did it answer the question (Yes / Partly / No), and what was missing? Anonymous; please don't include patient names or details.</p>
+<a class="send" id="fbl" target="_blank" rel="noopener">Give feedback &rarr;</a>
+<p class="note" id="fbnote" hidden>Feedback form link not set yet (add it in config.js).</p>
+<p class="note">The quality team reviews answers and lookup-page usage every quarter, updates the card and this page, and announces changes at staff huddles.</p></section>
+<p class="foot">Course project. Meridian Regional Medical Center is a fictional hospital. Public CDC data only; no patient data.</p>
+</div>
+<script src="config.js"></script>
+<script>
+{
+const L={"ages": ["\u003c 6 months", "6-11 months", "1-2 years", "3-5 years", "6-17 years", "18-29 years", "30-39 years", "40-49 years", "50-59 years", "60-64 years", "65-79 years", "80+ years", "Unknown"], "vax": {"COVID-19": {"n": 1057389, "pct": [0.01, 0.055, 0.118, 0.271, 2.734, 5.12, 7.089, 7.326, 8.145, 4.252, 10.579, 3.235, 5.564], "within": [0.0, 0.1, 0.2, 0.5, 5.0, 9.4, 13.0, 13.4, 14.9, 7.8, 19.4, 5.9, 10.2]}, "Zoster (shingles)": {"n": 133930, "pct": [0.001, 0.0, 0.01, 0.01, 0.016, 0.013, 0.017, 0.038, 1.146, 1.059, 1.897, 0.301, 2.393], "within": [0.0, 0.0, 0.1, 0.1, 0.2, 0.2, 0.2, 0.6, 16.6, 15.3, 27.5, 4.4, 34.7]}, "Influenza, trivalent (injected)": {"n": 107910, "pct": [0.019, 0.089, 0.227, 0.176, 0.375, 0.424, 0.508, 0.618, 0.72, 0.371, 1.372, 0.32, 0.342], "within": [0.3, 1.6, 4.1, 3.2, 6.8, 7.6, 9.1, 11.1, 12.9, 6.7, 24.7, 5.7, 6.2]}, "Varicella (chickenpox)": {"n": 87506, "pct": [0.02, 0.024, 1.451, 0.775, 0.857, 0.261, 0.156, 0.061, 0.029, 0.017, 0.018, 0.003, 0.836], "within": [0.4, 0.5, 32.2, 17.2, 19.0, 5.8, 3.5, 1.4, 0.7, 0.4, 0.4, 0.1, 18.5]}, "MMR": {"n": 84296, "pct": [0.024, 0.024, 1.544, 1.26, 0.353, 0.216, 0.172, 0.119, 0.07, 0.017, 0.013, 0.001, 0.533], "within": [0.5, 0.5, 35.5, 29.0, 8.1, 5.0, 4.0, 2.7, 1.6, 0.4, 0.3, 0.0, 12.3]}, "Hepatitis B": {"n": 67928, "pct": [0.417, 0.216, 0.178, 0.118, 0.451, 0.429, 0.375, 0.311, 0.191, 0.041, 0.045, 0.004, 0.727], "within": [11.9, 6.2, 5.1, 3.4, 12.9, 12.2, 10.7, 8.9, 5.4, 1.2, 1.3, 0.1, 20.8]}, "Pneumococcal, polyvalent": {"n": 63703, "pct": [0.043, 0.02, 0.053, 0.026, 0.073, 0.124, 0.162, 0.229, 0.356, 0.229, 1.197, 0.166, 0.604], "within": [1.3, 0.6, 1.6, 0.8, 2.2, 3.8, 4.9, 7.0, 10.9, 7.0, 36.5, 5.1, 18.4]}, "DTaP": {"n": 60758, "pct": [0.446, 0.184, 0.849, 1.214, 0.181, 0.03, 0.029, 0.024, 0.021, 0.008, 0.01, 0.002, 0.133], "within": [14.3, 5.9, 27.1, 38.8, 5.8, 0.9, 0.9, 0.8, 0.7, 0.2, 0.3, 0.1, 4.3]}, "Hib": {"n": 53598, "pct": [1.033, 0.396, 0.947, 0.101, 0.024, 0.005, 0.003, 0.003, 0.003, 0.002, 0.004, 0.0, 0.243], "within": [37.4, 14.3, 34.3, 3.6, 0.9, 0.2, 0.1, 0.1, 0.1, 0.1, 0.1, 0.0, 8.8]}, "Tdap (Boostrix/Adacel)": {"n": 49424, "pct": [0.008, 0.004, 0.028, 0.028, 0.883, 0.33, 0.292, 0.258, 0.269, 0.114, 0.166, 0.026, 0.14], "within": [0.3, 0.2, 1.1, 1.1, 34.6, 13.0, 11.5, 10.1, 10.6, 4.5, 6.5, 1.0, 5.5]}, "Influenza, quadrivalent (injected)": {"n": 49249, "pct": [0.015, 0.044, 0.109, 0.122, 0.329, 0.216, 0.246, 0.242, 0.336, 0.209, 0.42, 0.091, 0.159], "within": [0.6, 1.7, 4.3, 4.8, 13.0, 8.5, 9.7, 9.5, 13.2, 8.2, 16.5, 3.6, 6.2]}, "Hepatitis A": {"n": 45183, "pct": [0.024, 0.022, 0.68, 0.284, 0.524, 0.187, 0.076, 0.071, 0.062, 0.024, 0.035, 0.003, 0.338], "within": [1.0, 0.9, 29.2, 12.2, 22.5, 8.0, 3.3, 3.0, 2.7, 1.0, 1.5, 0.1, 14.5]}, "COVID19-2 (CDC code)": {"n": 41916, "pct": [0.0, 0.027, 0.024, 0.042, 0.172, 0.127, 0.177, 0.187, 0.246, 0.19, 0.68, 0.18, 0.108], "within": [0.0, 1.3, 1.1, 2.0, 8.0, 5.9, 8.2, 8.7, 11.4, 8.8, 31.5, 8.3, 5.0]}, "Polio, inactivated (IPV)": {"n": 39519, "pct": [0.41, 0.104, 0.233, 0.93, 0.185, 0.04, 0.018, 0.018, 0.014, 0.004, 0.008, 0.0, 0.072], "within": [20.1, 5.1, 11.4, 45.7, 9.1, 2.0, 0.9, 0.9, 0.7, 0.2, 0.4, 0.0, 3.5]}, "HPV (types 6, 11, 16, 18)": {"n": 37676, "pct": [0.003, 0.002, 0.004, 0.002, 0.905, 0.463, 0.016, 0.006, 0.002, 0.001, 0.001, 0.0, 0.537], "within": [0.1, 0.1, 0.2, 0.1, 46.6, 23.9, 0.8, 0.3, 0.1, 0.0, 0.1, 0.0, 27.7]}}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const AS=a=>a.replace(" years","").replace(" months"," mo");
+let lang="en";
+$("v").innerHTML=Object.keys(L.vax).map(v=>"<option>"+esc(v)+"</option>").join("");
+$("a").innerHTML="<option>Largest group</option>"+L.ages.map(a=>"<option>"+esc(a)+"</option>").join("");
+const ES={"< 6 months":"menores de 6 meses","6-11 months":"de 6 a 11 meses","1-2 years":"de 1 a 2 años","3-5 years":"de 3 a 5 años","6-17 years":"de 6 a 17 años","18-29 years":"de 18 a 29 años","30-39 years":"de 30 a 39 años","40-49 years":"de 40 a 49 años","50-59 years":"de 50 a 59 años","60-64 years":"de 60 a 64 años","65-79 years":"de 65 a 79 años","80+ years":"de 80 años o más","Unknown":"de edad desconocida"};
+function draw(){
+ const v=$("v").value,D=L.vax[v],n=L.ages.length;
+ const peak=D.within.slice(0,n-1).indexOf(Math.max(...D.within.slice(0,n-1)));
+ const sel=$("a").value==="Largest group"?peak:L.ages.indexOf($("a").value);
+ $("n").textContent=D.n.toLocaleString("en-US")+" reports for this vaccine";
+ $("chart").setAttribute("aria-label","Share of "+v+" reports by age group; largest known group "+L.ages[peak]);
+ $("chart").innerHTML=L.ages.map((g,i)=>"<div class='r"+(i===sel?" on":"")+(g==="Unknown"?" unk":"")+"'><span>"+esc(AS(g))+"</span><div class='t'><div class='f' style='width:"+Math.min(100,D.within[i]*2.5)+"%'></div></div><span class='v'>"+(D.pct[i]<0.01?"<0.01":D.pct[i].toFixed(2))+"% ("+D.within[i]+"%)</span></div>").join("");
+ const g=L.ages[sel],w=D.within[sel];
+ $("script").innerHTML=lang==="en"?"&ldquo;For <b>"+esc(v)+"</b>, "+w+"% of reports came from people aged <b>"+esc(g)+"</b>. That tells us who is reporting, not that the vaccine caused the problem. If you notice anything after the shot, please tell us.&rdquo;":"&ldquo;Para la vacuna <b>"+esc(v)+"</b>, el "+w+"% de los reportes vinieron de personas <b>"+esc(ES[g])+"</b>. Eso nos dice quién reporta, no que la vacuna causó el problema. Si nota algo después de la vacuna, por favor díganos.&rdquo;";
+}
+$("v").onchange=$("a").onchange=draw;
+$("len").onclick=()=>{lang="en";$("len").setAttribute("aria-pressed","true");$("les").setAttribute("aria-pressed","false");draw()};
+$("les").onclick=()=>{lang="es";$("les").setAttribute("aria-pressed","true");$("len").setAttribute("aria-pressed","false");draw()};
+const FORM=((window.FEEDBACK_FORMS||{})["staff"]||"").trim();
+ const fl=document.getElementById("fbl");
+ if(/^https:\/\//.test(FORM)){fl.href=FORM}else{fl.removeAttribute("href");fl.setAttribute("aria-disabled","true");fl.classList.add("off");document.getElementById("fbnote").hidden=false}
+const h=location.hash.slice(1);if(h==="zoster"){$("v").value="Zoster (shingles)";$("a").value="65-79 years"}
+draw();
+}
+</script></body></html>

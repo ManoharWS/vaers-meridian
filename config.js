@@ -3,6 +3,6 @@
 // 2) Paste its share link between the quotes below, then click "Commit changes".
 window.FEEDBACK_FORMS = {
   staff: "https://docs.google.com/forms/d/e/1FAIpQLSdGu3bWKTeBLn8ZtZkRSGcqciov6nkPeX4DPvNeFLa76PrFMw/viewform",    // Healthcare workers: "Did this page help?"
-  public: "",   // Lay public: "Was this page helpful? / ¿Fue útil esta página?"
+  public: "https://docs.google.com/forms/d/e/1FAIpQLSdF3tsvx4KdQ-JJXKuKS2FGdEhat__CDUoyAu6YsebUdkMKXw/viewform",   // Lay public: "Was this page helpful? / ¿Fue útil esta página?"
   analyst: ""   // Analysts: System Usability Scale + limitations question
 };
